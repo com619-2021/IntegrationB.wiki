@@ -1,0 +1,31 @@
+* Summary
+Below is a description of how the github workflows are expected to run, as well as links to the current workflows and a list of items that need to be completed.
+
+** Workflow for testing code
+The workflow for testing your code runs every time a change is pushed to master. Once this has finished running and all the tests have passed, the workflow will push a new version tag. This can be used as a reference point for features (i.e. in v0.0.3 we finished all the API stubs, in v0.0.4 we added a new DTO.) The full, up to date workflow is [[https://github.com/com619-2021/IntegrationB/blob/main/.github/workflows/ci.yml][here]].
+
+** Workflow for releasing and deploying code to Azure
+At the moment, the release and deploy step are within the same workflow. This will most likely be changed in the future, at least to provide a manual confirmation step before deploying the code to Azure. At the moment, the workflow is as follows:
+
+1. Acquire the current version tag.
+2. Authenticate the Docker daemon with GHCR.
+   + This is performed with the Github token and the repository owner as credentials.
+3. Build the JAR/WAR files from the project and package these in a Docker container
+   + This can be performed with [[https://github.com/GoogleContainerTools/jib][jib]], or with a Dockerfile.
+4. Push to the GHCR, using the version tag acquired earlier.
+5. SFTP the latest master docker-compose.yaml to the Azure VM.
+   + This compose file will contain ENV vars to be expanded out when running, so the latest versions can be updated.
+6. SSH onto the VM, delete all existing containers and run the new docker compose file.
+   + The new container images will be passed to the file as ENV vars.
+
+You can find the full workflow [[https://github.com/com619-2021/IntegrationB/blob/main/.github/workflows/main.yml][here]]
+
+** Things that need to be done
+*** TODO Deploy NGINX Reverse Proxy and LetsEncrypt certs to VM.
+*** TODO Finish docker deployment workflow
+    - Add manual approval step for deploying
+    - [-] Write bash scripts
+      - [ ] Container delete bash script
+      - [ ] Docker compose bash script with arguments for all apps (i.e. --port <PORT_IMAGE>)
+*** TODO Implement workflow for running smoke tests
+
